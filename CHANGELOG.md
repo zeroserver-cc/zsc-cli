@@ -7,6 +7,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado
+
+- **`zs db dump <nome-ou-id> [-o arquivo] [--force]` baixa o último dump guardado de um banco gerenciado como arquivo.** Serve para levar o banco para outro servidor: formato custom do `pg_dump` (carregue com `pg_restore`) no Postgres e SQL do `mysqldump` no MySQL. O comando pede o preparo à plataforma, espera até 10 min e baixa o arquivo (permissão 0600, conferido por tamanho e SHA-256, só entra no lugar se estiver íntegro). Não sobrescreve um arquivo existente sem `--force`. Vale para o dono e para admin, e funciona mesmo com o banco em ERROR; o dump é o último guardado, então o que foi gravado depois dele não vem. O limite é de 256 MB por padrão (acima disso o comando avisa e sugere `zs db tunnel` com `pg_dump`) e um novo pedido só é aceito 2 min depois do anterior. Exige backend com o endpoint e um node com agent 0.24.0 ou mais novo.
+
 ## [0.18.0] - 2026-11-23
 
 ### Alterado

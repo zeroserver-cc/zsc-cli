@@ -344,6 +344,25 @@ export const RESTORE_MANAGED_DATABASE_MUTATION = `
   }
 `;
 
+const MANAGED_DATABASE_DUMP_EXPORT_FIELDS =
+  'id status engine sizeBytes sha256 dumpedAt expiresAt error';
+
+export const REQUEST_MANAGED_DATABASE_DUMP_MUTATION = `
+  mutation RequestManagedDatabaseDump($id: ID!) {
+    requestManagedDatabaseDump(id: $id) {
+      ${MANAGED_DATABASE_DUMP_EXPORT_FIELDS}
+    }
+  }
+`;
+
+export const MANAGED_DATABASE_DUMP_EXPORT_QUERY = `
+  query ManagedDatabaseDumpExport($id: ID!) {
+    managedDatabaseDumpExport(id: $id) {
+      ${MANAGED_DATABASE_DUMP_EXPORT_FIELDS}
+    }
+  }
+`;
+
 export const OPEN_MANAGED_DATABASE_TUNNEL_MUTATION = `
   mutation OpenManagedDatabaseTunnel($id: ID!) {
     openManagedDatabaseTunnel(id: $id) {
