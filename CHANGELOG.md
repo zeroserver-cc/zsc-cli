@@ -7,6 +7,8 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-11-30
+
 ### Adicionado
 
 - **`zs secrets reveal <app> <KEY> [--otp código] [-o arquivo]` mostra o valor de um secret.** Pede um código 2FA novo a cada uso (TOTP ou de recuperação; `--otp` para scripts) e exige 2FA ativo na conta. Não funciona com chave de API, só com a sessão do `zs login`. O valor sai sozinho no stdout (aviso no stderr); com `-o` vai para um arquivo novo em modo 600, que não sobrescreve um existente. Serve para migrar um app para outra plataforma.
