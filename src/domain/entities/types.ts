@@ -209,6 +209,7 @@ export type ManagedDatabaseDumpExportStatus =
   | 'UPLOADING'
   | 'READY'
   | 'DOWNLOADING'
+  | 'DOWNLOADED'
   | 'FAILED';
 
 export interface ManagedDatabaseDumpExport {
@@ -313,6 +314,7 @@ export interface CustomDomain {
 export type ManagedInferenceServiceStatus =
   | 'PROVISIONING'
   | 'DOWNLOADING'
+  | 'DOWNLOADED'
   | 'RUNNING'
   | 'ERROR'
   | 'DELETING'
