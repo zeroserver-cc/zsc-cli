@@ -16,6 +16,11 @@ import {
   ManagedDatabaseEngine,
   ManagedDatabaseStatus
 } from '../../domain/entities/types';
+import {
+  downloadDatabaseDumpUseCase,
+  restoreHint
+} from '../../application/usecases/DatabaseDumpUseCase';
+import { downloadDumpFile } from '../../infrastructure/download/dumpFileDownloader';
 import { startDatabaseTunnelUseCase } from '../../application/usecases/DatabaseTunnelUseCase';
 import { createWebSocketTunnelOpener } from '../../infrastructure/tunnel/webSocketTunnelChannel';
 import { listenLocal } from '../../infrastructure/tunnel/localListener';
@@ -211,6 +216,38 @@ export function registerDatabaseCommands(program: Command): void {
         await tunnel.close();
         console.log('Tunnel closed.');
       } catch (err) {
+        handleError(err);
+      }
+    });
+
+  db.command('dump <name-or-id>')
+    .description(
+      'Download the latest stored dump of a managed database as a plain file, to load it on another server'
+    )
+    .option('-o, --output <file>', 'Destination file (default: <name>-<dump time>.dump or .sql)')
+    .option('-f, --force', 'Overwrite the destination file if it exists')
+    .action(async (target: string, opts: { output?: string; force?: boolean }) => {
+      requireRole(['developer', 'admin']);
+      const spinner = ora('Asking the platform to prepare the dump…').start();
+      try {
+        const result = await downloadDatabaseDumpUseCase(target, opts.output, opts.force === true, {
+          download: downloadDumpFile,
+          onProgress: (state) => {
+            if (state === 'preparing') spinner.text = 'Preparing the dump on a node (this can take a few minutes)…';
+            if (state === 'downloading') spinner.text = 'Downloading the dump…';
+          }
+        });
+        spinner.succeed(
+          `Dump of ${chalk.bold(result.database.name)} saved to ${chalk.bold(result.path)} ` +
+            `(${(result.sizeBytes / (1024 * 1024)).toFixed(1)} MB).`
+        );
+        if (result.dumpedAt) {
+          console.log(`Taken at: ${new Date(result.dumpedAt).toLocaleString()} (the latest stored dump; newer writes are not included).`);
+        }
+        console.log(chalk.gray(`Load it elsewhere with: ${restoreHint(result.database.engine, result.path)}`));
+        console.log(chalk.yellow('The file holds all your data in plain form. Protect it and delete it when done.'));
+      } catch (err) {
+        spinner.fail('Failed to download the dump.');
         handleError(err);
       }
     });

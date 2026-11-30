@@ -204,6 +204,24 @@ export interface ReplicaPlacement {
 }
 
 /** Platform-provisioned database (Fase 2). Credentials never appear on this type. */
+export type ManagedDatabaseDumpExportStatus =
+  | 'PENDING'
+  | 'UPLOADING'
+  | 'READY'
+  | 'DOWNLOADING'
+  | 'FAILED';
+
+export interface ManagedDatabaseDumpExport {
+  id: string;
+  status: ManagedDatabaseDumpExportStatus;
+  engine: ManagedDatabaseEngine;
+  sizeBytes?: number | null;
+  sha256?: string | null;
+  dumpedAt?: string | null;
+  expiresAt: string;
+  error?: string | null;
+}
+
 export interface ManagedDatabase {
   id: string;
   name: string;
