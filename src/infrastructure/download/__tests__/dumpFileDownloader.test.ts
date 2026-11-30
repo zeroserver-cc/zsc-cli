@@ -34,7 +34,13 @@ describe('downloadDumpFile', () => {
 
   it('saves a private file once size and checksum match', async () => {
     const destination = path.join(dir, 'out.dump');
-    const result = await downloadDumpFile({ url, token: 't', destination, expectedSha256: SHA, expectedSizeBytes: BODY.length });
+    const result = await downloadDumpFile({
+      url,
+      token: 't',
+      destination,
+      expectedSha256: SHA,
+      expectedSizeBytes: BODY.length
+    });
 
     expect(result.sizeBytes).toBe(BODY.length);
     expect(seenAuth).toBe('Bearer t');
@@ -45,14 +51,18 @@ describe('downloadDumpFile', () => {
 
   it('discards the file when the checksum differs', async () => {
     const destination = path.join(dir, 'out.dump');
-    await expect(downloadDumpFile({ url, token: 't', destination, expectedSha256: 'f'.repeat(64) })).rejects.toBeInstanceOf(DumpDownloadError);
+    await expect(
+      downloadDumpFile({ url, token: 't', destination, expectedSha256: 'f'.repeat(64) })
+    ).rejects.toBeInstanceOf(DumpDownloadError);
     expect(await fs.promises.readdir(dir)).toEqual([]);
   });
 
   it('explains a dump that was already taken and leaves nothing behind', async () => {
     status = 409;
     const destination = path.join(dir, 'out.dump');
-    await expect(downloadDumpFile({ url, token: 't', destination })).rejects.toThrow(/already downloaded/);
+    await expect(downloadDumpFile({ url, token: 't', destination })).rejects.toThrow(
+      /already downloaded/
+    );
     expect(await fs.promises.readdir(dir)).toEqual([]);
   });
 });

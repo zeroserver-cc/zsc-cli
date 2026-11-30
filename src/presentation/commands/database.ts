@@ -233,7 +233,8 @@ export function registerDatabaseCommands(program: Command): void {
         const result = await downloadDatabaseDumpUseCase(target, opts.output, opts.force === true, {
           download: downloadDumpFile,
           onProgress: (state) => {
-            if (state === 'preparing') spinner.text = 'Preparing the dump on a node (this can take a few minutes)…';
+            if (state === 'preparing')
+              spinner.text = 'Preparing the dump on a node (this can take a few minutes)…';
             if (state === 'downloading') spinner.text = 'Downloading the dump…';
           }
         });
@@ -242,10 +243,18 @@ export function registerDatabaseCommands(program: Command): void {
             `(${(result.sizeBytes / (1024 * 1024)).toFixed(1)} MB).`
         );
         if (result.dumpedAt) {
-          console.log(`Taken at: ${new Date(result.dumpedAt).toLocaleString()} (the latest stored dump; newer writes are not included).`);
+          console.log(
+            `Taken at: ${new Date(result.dumpedAt).toLocaleString()} (the latest stored dump; newer writes are not included).`
+          );
         }
-        console.log(chalk.gray(`Load it elsewhere with: ${restoreHint(result.database.engine, result.path)}`));
-        console.log(chalk.yellow('The file holds all your data in plain form. Protect it and delete it when done.'));
+        console.log(
+          chalk.gray(`Load it elsewhere with: ${restoreHint(result.database.engine, result.path)}`)
+        );
+        console.log(
+          chalk.yellow(
+            'The file holds all your data in plain form. Protect it and delete it when done.'
+          )
+        );
       } catch (err) {
         spinner.fail('Failed to download the dump.');
         handleError(err);

@@ -344,7 +344,8 @@ export const RESTORE_MANAGED_DATABASE_MUTATION = `
   }
 `;
 
-const MANAGED_DATABASE_DUMP_EXPORT_FIELDS = 'id status engine sizeBytes sha256 dumpedAt expiresAt error';
+const MANAGED_DATABASE_DUMP_EXPORT_FIELDS =
+  'id status engine sizeBytes sha256 dumpedAt expiresAt error';
 
 export const REQUEST_MANAGED_DATABASE_DUMP_MUTATION = `
   mutation RequestManagedDatabaseDump($id: ID!) {

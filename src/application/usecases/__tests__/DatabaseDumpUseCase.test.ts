@@ -55,7 +55,12 @@ describe('downloadDatabaseDumpUseCase', () => {
       .mockResolvedValueOnce({ requestManagedDatabaseDump: exportRow({ status: 'PENDING' }) })
       .mockResolvedValueOnce({ managedDatabaseDumpExport: exportRow({ status: 'UPLOADING' }) })
       .mockResolvedValueOnce({
-        managedDatabaseDumpExport: exportRow({ status: 'READY', sizeBytes: 123, sha256: 'abc', dumpedAt: '2026-11-29T18:10:00.000Z' })
+        managedDatabaseDumpExport: exportRow({
+          status: 'READY',
+          sizeBytes: 123,
+          sha256: 'abc',
+          dumpedAt: '2026-11-29T18:10:00.000Z'
+        })
       });
     const d = deps();
 
@@ -69,17 +74,24 @@ describe('downloadDatabaseDumpUseCase', () => {
       expectedSha256: 'abc',
       expectedSizeBytes: 123
     });
-    expect(result).toMatchObject({ path: 'escritoriio-production-20261129-181000Z.dump', sizeBytes: 123 });
+    expect(result).toMatchObject({
+      path: 'escritoriio-production-20261129-181000Z.dump',
+      sizeBytes: 123
+    });
   });
 
   it('does not ask for anything when the file exists and --force is absent', async () => {
     const d = deps({ fileExists: jest.fn().mockResolvedValue(true) });
-    await expect(downloadDatabaseDumpUseCase('db', 'out.dump', false, d)).rejects.toThrow(/already exists/);
+    await expect(downloadDatabaseDumpUseCase('db', 'out.dump', false, d)).rejects.toThrow(
+      /already exists/
+    );
     expect(mockGql).not.toHaveBeenCalled();
   });
 
   it('overwrites with --force', async () => {
-    mockGql.mockResolvedValueOnce({ requestManagedDatabaseDump: exportRow({ status: 'READY', sizeBytes: 1, sha256: 'a' }) });
+    mockGql.mockResolvedValueOnce({
+      requestManagedDatabaseDump: exportRow({ status: 'READY', sizeBytes: 1, sha256: 'a' })
+    });
     const d = deps({ fileExists: jest.fn().mockResolvedValue(true) });
     await downloadDatabaseDumpUseCase('db', 'out.dump', true, d);
     expect(d.download).toHaveBeenCalledWith(expect.objectContaining({ destination: 'out.dump' }));
@@ -88,15 +100,29 @@ describe('downloadDatabaseDumpUseCase', () => {
   it('surfaces the failure reason reported by the platform', async () => {
     mockGql
       .mockResolvedValueOnce({ requestManagedDatabaseDump: exportRow({}) })
-      .mockResolvedValueOnce({ managedDatabaseDumpExport: exportRow({ status: 'FAILED', error: 'swarm unreachable' }) });
-    await expect(downloadDatabaseDumpUseCase('db', undefined, false, deps())).rejects.toThrow('swarm unreachable');
+      .mockResolvedValueOnce({
+        managedDatabaseDumpExport: exportRow({ status: 'FAILED', error: 'swarm unreachable' })
+      });
+    await expect(downloadDatabaseDumpUseCase('db', undefined, false, deps())).rejects.toThrow(
+      'swarm unreachable'
+    );
   });
 
   it('gives up after the preparation timeout', async () => {
     let clock = 0;
-    const d = deps({ now: jest.fn().mockImplementation(() => clock), sleep: jest.fn().mockImplementation(async () => { clock += DUMP_PREPARE_TIMEOUT_MS; }) });
-    mockGql.mockResolvedValue({ requestManagedDatabaseDump: exportRow({}), managedDatabaseDumpExport: exportRow({}) });
-    await expect(downloadDatabaseDumpUseCase('db', undefined, false, d)).rejects.toThrow(/Timed out/);
+    const d = deps({
+      now: jest.fn().mockImplementation(() => clock),
+      sleep: jest.fn().mockImplementation(async () => {
+        clock += DUMP_PREPARE_TIMEOUT_MS;
+      })
+    });
+    mockGql.mockResolvedValue({
+      requestManagedDatabaseDump: exportRow({}),
+      managedDatabaseDumpExport: exportRow({})
+    });
+    await expect(downloadDatabaseDumpUseCase('db', undefined, false, d)).rejects.toThrow(
+      /Timed out/
+    );
     expect(d.download).not.toHaveBeenCalled();
   });
 
@@ -104,19 +130,27 @@ describe('downloadDatabaseDumpUseCase', () => {
     mockGql
       .mockResolvedValueOnce({ requestManagedDatabaseDump: exportRow({}) })
       .mockResolvedValueOnce({ managedDatabaseDumpExport: null });
-    await expect(downloadDatabaseDumpUseCase('db', undefined, false, deps())).rejects.toThrow(/expired/);
+    await expect(downloadDatabaseDumpUseCase('db', undefined, false, deps())).rejects.toThrow(
+      /expired/
+    );
   });
 
   it('explains an older backend', async () => {
     const { GraphQLError } = jest.requireActual('../../../infrastructure/graphql/client');
-    mockGql.mockRejectedValueOnce(new GraphQLError('Cannot query field "requestManagedDatabaseDump" on type "Mutation"'));
-    await expect(downloadDatabaseDumpUseCase('db', undefined, false, deps())).rejects.toThrow(/does not support/);
+    mockGql.mockRejectedValueOnce(
+      new GraphQLError('Cannot query field "requestManagedDatabaseDump" on type "Mutation"')
+    );
+    await expect(downloadDatabaseDumpUseCase('db', undefined, false, deps())).rejects.toThrow(
+      /does not support/
+    );
   });
 });
 
 describe('dump file helpers', () => {
   it('names the file after the engine format and the dump time', () => {
-    expect(defaultDumpFileName('app', 'MYSQL', '2026-01-02T03:04:05.678Z')).toBe('app-20260102-030405Z.sql');
+    expect(defaultDumpFileName('app', 'MYSQL', '2026-01-02T03:04:05.678Z')).toBe(
+      'app-20260102-030405Z.sql'
+    );
   });
 
   it('prints the load command matching the stored format', () => {

@@ -109,13 +109,17 @@ export async function downloadDatabaseDumpUseCase(
   deps: DatabaseDumpDeps
 ): Promise<DatabaseDumpResult> {
   const token = requireToken();
-  const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  const sleep =
+    deps.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
   const now = deps.now ?? Date.now;
   const database = await resolveDatabaseUseCase(nameOrId);
 
-  const path = destination ?? defaultDumpFileName(database.name, database.engine, database.lastDumpAt);
+  const path =
+    destination ?? defaultDumpFileName(database.name, database.engine, database.lastDumpAt);
   if (!overwrite && (await (deps.fileExists ?? exists)(path))) {
-    throw new Error(`${path} already exists. Choose another file with -o, or pass --force to overwrite it.`);
+    throw new Error(
+      `${path} already exists. Choose another file with -o, or pass --force to overwrite it.`
+    );
   }
 
   deps.onProgress?.('requested');

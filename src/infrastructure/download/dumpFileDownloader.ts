@@ -25,7 +25,9 @@ export class DumpDownloadError extends Error {
  * into place once its size and checksum match what the server announced, so a
  * broken transfer never leaves something that looks like a finished dump.
  */
-export async function downloadDumpFile(request: DumpDownloadRequest): Promise<{ sizeBytes: number }> {
+export async function downloadDumpFile(
+  request: DumpDownloadRequest
+): Promise<{ sizeBytes: number }> {
   const partial = `${request.destination}.part`;
   const hash = crypto.createHash('sha256');
   let sizeBytes = 0;
@@ -44,10 +46,14 @@ export async function downloadDumpFile(request: DumpDownloadRequest): Promise<{ 
   } catch (err) {
     await rm(partial, { force: true });
     if (axios.isAxiosError(err) && err.response?.status === 409) {
-      throw new DumpDownloadError('The dump was already downloaded or is no longer available. Run the command again.');
+      throw new DumpDownloadError(
+        'The dump was already downloaded or is no longer available. Run the command again.'
+      );
     }
     if (axios.isAxiosError(err) && err.response?.status === 404) {
-      throw new DumpDownloadError('The dump is no longer available (it expires after a short time). Run the command again.');
+      throw new DumpDownloadError(
+        'The dump is no longer available (it expires after a short time). Run the command again.'
+      );
     }
     throw err;
   }
@@ -57,7 +63,9 @@ export async function downloadDumpFile(request: DumpDownloadRequest): Promise<{ 
     (request.expectedSha256 && hash.digest('hex') !== request.expectedSha256)
   ) {
     await rm(partial, { force: true });
-    throw new DumpDownloadError('The downloaded file does not match the dump announced by the server; it was discarded.');
+    throw new DumpDownloadError(
+      'The downloaded file does not match the dump announced by the server; it was discarded.'
+    );
   }
   await rename(partial, request.destination);
   return { sizeBytes };
