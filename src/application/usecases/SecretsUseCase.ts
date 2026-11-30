@@ -3,7 +3,8 @@ import { gqlRequest } from '../../infrastructure/graphql/client';
 import {
   APP_SECRETS_QUERY,
   UPSERT_APP_SECRET_MUTATION,
-  DELETE_APP_SECRET_MUTATION
+  DELETE_APP_SECRET_MUTATION,
+  REVEAL_APP_SECRET_MUTATION
 } from '../../infrastructure/graphql/queries';
 import { getConfigValue } from '../../infrastructure/config/store';
 import { resolveApplicationByName } from './DomainUseCase';
@@ -40,6 +41,23 @@ export async function listAppSecretsUseCase(appNameOrId: string): Promise<AppSec
     token
   );
   return data.appSecrets;
+}
+
+// The only call that returns a value. The backend demands a fresh 2FA code on
+// every reveal and refuses API keys, so this works from "zs login" sessions only.
+export async function revealAppSecretUseCase(
+  appNameOrId: string,
+  key: string,
+  totpCode: string
+): Promise<string> {
+  const token = requireToken();
+  const app = await resolveApplicationByName(appNameOrId, token);
+  const data = await gqlRequest<{ revealAppSecret: string }>(
+    REVEAL_APP_SECRET_MUTATION,
+    { applicationId: app.id, key, totpCode },
+    token
+  );
+  return data.revealAppSecret;
 }
 
 export async function deleteAppSecretUseCase(appNameOrId: string, key: string): Promise<boolean> {
