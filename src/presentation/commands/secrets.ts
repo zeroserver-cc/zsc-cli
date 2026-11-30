@@ -7,6 +7,7 @@ import {
   setAppSecretUseCase,
   listAppSecretsUseCase,
   deleteAppSecretUseCase,
+  revealAppSecretUseCase,
   importAppSecretsUseCase
 } from '../../application/usecases/SecretsUseCase';
 import { parseEnvFile, KEY_PATTERN } from '../../application/manifest/envFile';
@@ -36,10 +37,16 @@ export async function readSecretValue(key: string): Promise<string> {
   return value;
 }
 
+// 0o600 and no overwrite ('wx'): a revealed value must not land in a file
+// other users can read, nor silently replace an existing one. Exported for tests.
+export function writeRevealedValue(file: string, value: string): void {
+  fs.writeFileSync(file, `${value}\n`, { flag: 'wx', mode: 0o600 });
+}
+
 export function registerSecretsCommands(program: Command): void {
   const secrets = program
     .command('secrets')
-    .description('Manage application secrets (env values stored encrypted, write-only)');
+    .description('Manage application secrets (env values stored encrypted; reading one back needs 2FA)');
 
   secrets
     .command('set <app> <KEY>')
@@ -91,6 +98,35 @@ export function registerSecretsCommands(program: Command): void {
         }
       } catch (err) {
         spinner.fail('Failed to fetch secrets.');
+        handleError(err);
+      }
+    });
+
+  secrets
+    .command('reveal <app> <KEY>')
+    .description(
+      'Show the value of a secret. Needs 2FA enabled on your account and asks for a fresh code every time (use --otp in scripts). Does not work with API keys.'
+    )
+    .option('--otp <code>', '2FA code (TOTP or recovery code), for non-interactive use')
+    .option('-o, --output <file>', 'Write the value to a new file (mode 600) instead of the terminal')
+    .action(async (app: string, key: string, opts: { otp?: string; output?: string }) => {
+      requireRole(['developer', 'admin']);
+      try {
+        requireValidSecretKey(key);
+        const code = (opts.otp ?? (await prompt('2FA code: '))).trim();
+        if (!code) throw new Error('A 2FA code is required to reveal a secret.');
+        const value = await revealAppSecretUseCase(app, key, code);
+        if (opts.output) {
+          writeRevealedValue(opts.output, value);
+          console.log(chalk.green(`Secret ${chalk.bold(key)} written to ${opts.output} (mode 600).`));
+          return;
+        }
+        // Value alone on stdout so it pipes cleanly; the warning goes to stderr.
+        if (process.stdout.isTTY) {
+          console.error(chalk.yellow('Anyone watching this terminal can read the value below.'));
+        }
+        process.stdout.write(`${value}\n`);
+      } catch (err) {
         handleError(err);
       }
     });

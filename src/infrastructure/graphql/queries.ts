@@ -232,6 +232,12 @@ export const UPSERT_APP_SECRET_MUTATION = `
   }
 `;
 
+export const REVEAL_APP_SECRET_MUTATION = `
+  mutation RevealAppSecret($applicationId: ID!, $key: String!, $totpCode: String!) {
+    revealAppSecret(applicationId: $applicationId, key: $key, totpCode: $totpCode)
+  }
+`;
+
 export const DELETE_APP_SECRET_MUTATION = `
   mutation DeleteAppSecret($applicationId: ID!, $key: String!) {
     deleteAppSecret(applicationId: $applicationId, key: $key)
