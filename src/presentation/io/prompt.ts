@@ -52,8 +52,10 @@ export function prompt(question: string): Promise<string> {
     // caller can abort instead of the process exiting silently with code 0.
     rl.on('close', () => resolve(''));
     rl.question(question, (answer) => {
-      rl.close();
+      // Resolve before closing: close() emits 'close' synchronously, and the
+      // first settle wins, so closing first would discard the answer.
       resolve(answer.trim());
+      rl.close();
     });
   });
 }
