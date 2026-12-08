@@ -19,12 +19,15 @@ export class InvalidTwoFactorCodeError extends Error {
   }
 }
 
-// The backend validates the email strictly, so stray whitespace, a CR, or the
-// bracketed-paste markers some terminals add around pasted text make a valid
-// address fail with "invalid email format".
-export function normalizeEmail(raw: string): string {
-  // eslint-disable-next-line no-control-regex
-  return raw.replace(/\x1b\[\d*~/g, '').trim();
+// The backend validates the email strictly, so anything invisible around a
+// pasted address (whitespace, terminal escape sequences such as the
+// bracketed-paste markers, zero-width characters copied from web pages or PDFs)
+// makes a valid address fail with "invalid email format".
+function normalizeEmail(raw: string): string {
+  return raw
+    .replace(/(?:\x1b\[|\x9b)[\d;]*[~A-Za-z]/g, '') // eslint-disable-line no-control-regex
+    .replace(/[\u200b-\u200d\u2060\ufeff]/g, '')
+    .trim();
 }
 
 export async function loginUseCase(

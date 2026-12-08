@@ -99,7 +99,14 @@ describe('loginUseCase email normalization', () => {
   it.each([
     ['trailing space', 'dev@zsc.cloud '],
     ['carriage return', 'dev@zsc.cloud\r'],
-    ['bracketed paste markers', '\x1b[200~dev@zsc.cloud\x1b[201~']
+    ['leading space', '  dev@zsc.cloud'],
+    ['bracketed paste markers', '\x1b[200~dev@zsc.cloud\x1b[201~'],
+    ['paste markers with parameters', '\x1b[200;1~dev@zsc.cloud'],
+    ['8-bit CSI paste marker', '\x9b200~dev@zsc.cloud'],
+    ['pasted arrow key', 'dev@zsc.cloud\x1b[D'],
+    ['paste markers plus spaces', '\x1b[200~ dev@zsc.cloud \x1b[201~'],
+    ['zero-width characters', '\u200bdev@zsc.cloud\u200b'],
+    ['BOM', '\ufeffdev@zsc.cloud']
   ])('sends a clean email when the input has %s', async (_label, raw) => {
     mockedGqlRequest.mockResolvedValueOnce({ login: payload });
 

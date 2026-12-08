@@ -7,9 +7,11 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+## [0.19.1] - 2026-12-08
+
 ### Corrigido
 
-- **`zs login` não falha mais com "invalid email format" em e-mails válidos.** Espaço no fim, quebra de linha ou os marcadores que alguns terminais colocam ao colar texto agora são removidos antes de enviar o e-mail, inclusive com `--email`.
+- **`zs login` não falha mais com "invalid email format" em e-mails válidos.** Espaços nas pontas, quebra de linha, sequências de escape do terminal (como os marcadores que alguns terminais colocam ao colar texto) e caracteres invisíveis copiados de páginas web ou PDFs agora são removidos antes de enviar o e-mail, inclusive com `--email`.
 
 ## [0.19.0] - 2026-11-30
 
