@@ -19,6 +19,14 @@ export class InvalidTwoFactorCodeError extends Error {
   }
 }
 
+// The backend validates the email strictly, so stray whitespace, a CR, or the
+// bracketed-paste markers some terminals add around pasted text make a valid
+// address fail with "invalid email format".
+export function normalizeEmail(raw: string): string {
+  // eslint-disable-next-line no-control-regex
+  return raw.replace(/\x1b\[\d*~/g, '').trim();
+}
+
 export async function loginUseCase(
   email: string,
   password: string,
@@ -27,7 +35,7 @@ export async function loginUseCase(
   let data: { login: AuthPayload };
   try {
     data = await gqlRequest<{ login: AuthPayload }>(LOGIN_MUTATION, {
-      input: { email, password, ...(totpCode ? { totpCode } : {}) }
+      input: { email: normalizeEmail(email), password, ...(totpCode ? { totpCode } : {}) }
     });
   } catch (err) {
     // Map the backend's fixed 2FA messages to typed errors so the presentation

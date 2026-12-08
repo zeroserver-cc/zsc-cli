@@ -94,3 +94,19 @@ describe('loginUseCase with 2FA', () => {
     await expect(loginUseCase('dev@zsc.cloud', 'wrong')).rejects.toBe(error);
   });
 });
+
+describe('loginUseCase email normalization', () => {
+  it.each([
+    ['trailing space', 'dev@zsc.cloud '],
+    ['carriage return', 'dev@zsc.cloud\r'],
+    ['bracketed paste markers', '\x1b[200~dev@zsc.cloud\x1b[201~']
+  ])('sends a clean email when the input has %s', async (_label, raw) => {
+    mockedGqlRequest.mockResolvedValueOnce({ login: payload });
+
+    await loginUseCase(raw, 'secret');
+
+    expect(mockedGqlRequest).toHaveBeenCalledWith(expect.anything(), {
+      input: { email: 'dev@zsc.cloud', password: 'secret' }
+    });
+  });
+});
