@@ -7,6 +7,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+## [0.19.2] - 2026-12-08
+
+### Corrigido
+
+- **`zs login` voltou a aceitar o e-mail digitado.** Desde a 0.18.0 todo prompt de linha (e-mail, confirmações) devolvia resposta vazia e o login falhava com "invalid email format" mesmo com o e-mail certo. A resposta digitada agora é lida corretamente.
+
 ## [0.19.1] - 2026-12-08
 
 ### Corrigido
