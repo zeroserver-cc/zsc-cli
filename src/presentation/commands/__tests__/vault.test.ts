@@ -8,7 +8,11 @@ import { prompt, promptPassword, readStdin } from '../../io/prompt';
 jest.mock('../../../application/usecases/VaultUseCase');
 jest.mock('../../../application/usecases/requireRole');
 jest.mock('../../formatting/errors', () => ({ handleError: jest.fn() }));
-jest.mock('../../io/prompt', () => ({ prompt: jest.fn(), promptPassword: jest.fn(), readStdin: jest.fn() }));
+jest.mock('../../io/prompt', () => ({
+  prompt: jest.fn(),
+  promptPassword: jest.fn(),
+  readStdin: jest.fn()
+}));
 
 const uc = useCases as jest.Mocked<typeof useCases>;
 
@@ -28,7 +32,10 @@ describe('zs vault', () => {
     jest.spyOn(console, 'log').mockImplementation((...a) => void logs.push(a.join(' ')));
     uc.setVaultSecretUseCase.mockResolvedValue({ name: 'prod/stripe', currentVersion: 2 });
     uc.deleteVaultSecretUseCase.mockResolvedValue(true);
-    uc.grantVaultSecretUseCase.mockResolvedValue({ envName: 'PROD_STRIPE', versionLabel: 'current' });
+    uc.grantVaultSecretUseCase.mockResolvedValue({
+      envName: 'PROD_STRIPE',
+      versionLabel: 'current'
+    });
   });
 
   afterEach(() => jest.restoreAllMocks());
@@ -62,7 +69,9 @@ describe('zs vault', () => {
     it('declares only the name: no argument or option can carry the value in argv', () => {
       const program = new Command();
       registerVaultCommands(program);
-      const set = program.commands.find((c) => c.name() === 'vault')!.commands.find((c) => c.name() === 'set')!;
+      const set = program.commands
+        .find((c) => c.name() === 'vault')!
+        .commands.find((c) => c.name() === 'set')!;
 
       expect(set.registeredArguments.map((arg) => arg.name())).toEqual(['name']);
       expect(set.options).toHaveLength(0);
@@ -80,9 +89,18 @@ describe('zs vault', () => {
   it('lists secrets with their grants and no values', async () => {
     uc.listVaultSecretsUseCase.mockResolvedValue([
       {
-        name: 'prod/stripe', currentVersion: 2, updatedAt: '2026-12-31T00:00:00Z',
+        name: 'prod/stripe',
+        currentVersion: 2,
+        updatedAt: '2026-12-31T00:00:00Z',
         versions: [{ version: 2, createdAt: '2026-12-31T00:00:00Z' }],
-        grants: [{ applicationId: 'app-1', envName: 'STRIPE_KEY', versionLabel: 'current', createdAt: '2026-12-31T00:00:00Z' }]
+        grants: [
+          {
+            applicationId: 'app-1',
+            envName: 'STRIPE_KEY',
+            versionLabel: 'current',
+            createdAt: '2026-12-31T00:00:00Z'
+          }
+        ]
       }
     ]);
 
@@ -114,7 +132,10 @@ describe('zs vault', () => {
       await run('vault', 'grant', 'prod/stripe', 'my-app');
 
       expect(uc.grantVaultSecretUseCase).toHaveBeenCalledWith({
-        name: 'prod/stripe', app: 'my-app', envName: 'PROD_STRIPE', previous: false
+        name: 'prod/stripe',
+        app: 'my-app',
+        envName: 'PROD_STRIPE',
+        previous: false
       });
     });
 
@@ -122,7 +143,10 @@ describe('zs vault', () => {
       await run('vault', 'grant', 'prod/stripe', 'my-app', '--as', 'STRIPE_KEY', '--previous');
 
       expect(uc.grantVaultSecretUseCase).toHaveBeenCalledWith({
-        name: 'prod/stripe', app: 'my-app', envName: 'STRIPE_KEY', previous: true
+        name: 'prod/stripe',
+        app: 'my-app',
+        envName: 'STRIPE_KEY',
+        previous: true
       });
     });
 

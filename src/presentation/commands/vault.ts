@@ -46,7 +46,9 @@ export function registerVaultCommands(program: Command): void {
         const value = await readSecretValue(name);
         spinner = ora(`Saving ${chalk.cyan(name)}…`).start();
         const saved = await setVaultSecretUseCase(name, value);
-        spinner.succeed(chalk.green(`${chalk.bold(saved.name)} saved as version ${saved.currentVersion}.`));
+        spinner.succeed(
+          chalk.green(`${chalk.bold(saved.name)} saved as version ${saved.currentVersion}.`)
+        );
         console.log(
           chalk.gray('Running apps keep their old value until their next deploy ("zs deploy").')
         );
@@ -116,8 +118,13 @@ export function registerVaultCommands(program: Command): void {
 
   vault
     .command('grant <name> <app>')
-    .description('Expose a secret to an app as an environment variable (applies on its next deploy)')
-    .option('--as <ENV_NAME>', 'Variable name inside the container (default: derived from the secret name)')
+    .description(
+      'Expose a secret to an app as an environment variable (applies on its next deploy)'
+    )
+    .option(
+      '--as <ENV_NAME>',
+      'Variable name inside the container (default: derived from the secret name)'
+    )
     .option('--previous', 'Pin the app to the previous version (rollback)')
     .action(async (name: string, app: string, opts: { as?: string; previous?: boolean }) => {
       requireRole(['developer', 'admin']);
@@ -131,9 +138,16 @@ export function registerVaultCommands(program: Command): void {
           );
         }
         spinner = ora(`Granting ${chalk.cyan(name)} to ${chalk.cyan(app)}…`).start();
-        const grant = await grantVaultSecretUseCase({ name, app, envName, previous: !!opts.previous });
+        const grant = await grantVaultSecretUseCase({
+          name,
+          app,
+          envName,
+          previous: !!opts.previous
+        });
         spinner.succeed(
-          chalk.green(`${chalk.bold(name)} -> ${grant.envName} in ${chalk.bold(app)} (${grant.versionLabel}).`)
+          chalk.green(
+            `${chalk.bold(name)} -> ${grant.envName} in ${chalk.bold(app)} (${grant.versionLabel}).`
+          )
         );
         console.log(chalk.gray('Run "zs deploy" for the app to receive it.'));
       } catch (err) {
@@ -168,7 +182,9 @@ export function registerVaultCommands(program: Command): void {
       try {
         const events = await vaultAuditUseCase(name, Number.parseInt(opts.limit, 10) || 50);
         for (const event of events) {
-          const actor = event.actorMachineId ? `machine ${event.actorMachineId}` : `user ${event.actorUserId ?? '-'}`;
+          const actor = event.actorMachineId
+            ? `machine ${event.actorMachineId}`
+            : `user ${event.actorUserId ?? '-'}`;
           const version = event.version ? ` v${event.version}` : '';
           console.log(
             `${new Date(event.createdAt).toLocaleString()}  ${chalk.bold(event.action)}  ${event.secretName}${version}  ${chalk.gray(actor)}`

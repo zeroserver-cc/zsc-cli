@@ -81,7 +81,10 @@ export async function revokeVaultGrantUseCase(app: string, envName: string): Pro
   return data.revokeVaultGrant;
 }
 
-export async function vaultAuditUseCase(secretName?: string, limit?: number): Promise<VaultAuditEvent[]> {
+export async function vaultAuditUseCase(
+  secretName?: string,
+  limit?: number
+): Promise<VaultAuditEvent[]> {
   const data = await gqlRequest<{ vaultAuditEvents: VaultAuditEvent[] }>(
     VAULT_AUDIT_EVENTS_QUERY,
     { secretName, limit },
