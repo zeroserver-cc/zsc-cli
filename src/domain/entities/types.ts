@@ -284,6 +284,38 @@ export interface RegistryCredential {
   updatedAt?: string;
 }
 
+export interface VaultVersion {
+  version: number;
+  createdAt: string;
+}
+
+export interface VaultGrant {
+  applicationId: string;
+  envName: string;
+  versionLabel: 'current' | 'previous';
+  createdAt: string;
+}
+
+// Metadata only: the vault API never returns a value or a hint of one.
+export interface VaultSecret {
+  name: string;
+  currentVersion: number;
+  versions: VaultVersion[];
+  grants: VaultGrant[];
+  updatedAt: string;
+}
+
+export interface VaultAuditEvent {
+  id: string;
+  secretName: string;
+  action: string;
+  version?: number | null;
+  actorUserId?: string | null;
+  actorMachineId?: string | null;
+  applicationId?: string | null;
+  createdAt: string;
+}
+
 export interface AppSecret {
   key: string;
   // Last 4 chars of the value, for display only. The API is write-only: the

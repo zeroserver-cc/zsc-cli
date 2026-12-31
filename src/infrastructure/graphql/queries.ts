@@ -244,6 +244,50 @@ export const DELETE_APP_SECRET_MUTATION = `
   }
 `;
 
+export const VAULT_SECRETS_QUERY = `
+  query VaultSecrets {
+    vaultSecrets {
+      name currentVersion updatedAt
+      versions { version createdAt }
+      grants { applicationId envName versionLabel createdAt }
+    }
+  }
+`;
+
+export const SET_VAULT_SECRET_MUTATION = `
+  mutation SetVaultSecret($name: String!, $value: String!) {
+    setVaultSecret(name: $name, value: $value) { name currentVersion }
+  }
+`;
+
+export const DELETE_VAULT_SECRET_MUTATION = `
+  mutation DeleteVaultSecret($name: String!) {
+    deleteVaultSecret(name: $name)
+  }
+`;
+
+export const GRANT_VAULT_SECRET_MUTATION = `
+  mutation GrantVaultSecret($name: String!, $applicationId: ID!, $envName: String!, $versionLabel: String) {
+    grantVaultSecret(name: $name, applicationId: $applicationId, envName: $envName, versionLabel: $versionLabel) {
+      envName versionLabel
+    }
+  }
+`;
+
+export const REVOKE_VAULT_GRANT_MUTATION = `
+  mutation RevokeVaultGrant($applicationId: ID!, $envName: String!) {
+    revokeVaultGrant(applicationId: $applicationId, envName: $envName)
+  }
+`;
+
+export const VAULT_AUDIT_EVENTS_QUERY = `
+  query VaultAuditEvents($secretName: String, $limit: Int) {
+    vaultAuditEvents(secretName: $secretName, limit: $limit) {
+      id secretName action version actorUserId actorMachineId applicationId createdAt
+    }
+  }
+`;
+
 const CUSTOM_DOMAIN_FIELDS = `
   id domain applicationId status verifiedAt createdAt updatedAt
   dnsInstructions { recordType name value }

@@ -7,6 +7,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado
+
+- **`zs vault`: cofre de segredos da conta.** `zs vault set <nome>` cria um segredo ou adiciona uma versão (o valor vem de um prompt sem eco ou da entrada padrão, nunca de argumento), `zs vault list` mostra versões e apps com acesso (sem valores), `zs vault rm <nome>` apaga (o backend recusa enquanto houver grants), `zs vault grant <nome> <app> [--as VAR] [--previous]` expõe o segredo ao app como variável de ambiente, `zs vault revoke <app> <VAR>` remove o acesso e `zs vault audit [nome]` lista a atividade, incluindo as entregas aos nodes. Os grants valem no próximo `zs deploy`. Precisa do backend com o cofre ligado (ADR 0021). Os comandos `zs secrets` (segredos por app) não mudaram.
+
 ## [0.19.2] - 2026-12-08
 
 ### Corrigido
